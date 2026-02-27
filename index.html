@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Augmented Product Design Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:   #1B4FD8;
+    --teal:   #0E7C7B;
+    --amber:  #D97706;
+    --slate:  #475569;
+    --ltgrey: #F1F5F9;
+    --mid:    #CBD5E1;
+    --white:  #FFFFFF;
+    --red:    #DC2626;
+    --green:  #059669;
+    --purple: #6D28D9;
+    --blue:   #2563EB;
+    --sidebar-w: 280px;
+    --header-h: 56px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #1e293b;
+    background: #fff;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--header-h);
+    background: #1B4FD8;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 20px;
+    border-bottom: 2px solid #2DD4BF;
+  }
+  .header-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .header-logo span { color: var(--teal); }
+  .header-tag {
+    font-size: 11px; font-weight: 500;
+    color: var(--mid);
+    background: rgba(255,255,255,0.08);
+    padding: 2px 8px; border-radius: 20px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .header-search {
+    margin-left: auto;
+    position: relative;
+  }
+  .header-search input {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 12px 6px 32px;
+    width: 220px;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .header-search input::placeholder { color: rgba(255,255,255,0.4); }
+  .header-search input:focus {
+    background: rgba(255,255,255,0.15);
+    border-color: var(--teal);
+    width: 280px;
+  }
+  .header-search svg {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    opacity: 0.4; pointer-events: none;
+  }
+  .menu-toggle {
+    display: none;
+    background: none; border: none; cursor: pointer;
+    color: white; padding: 4px;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    min-height: 100vh;
+    padding-top: var(--header-h);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    padding: 20px 0 40px;
+    transition: transform 0.3s ease;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--mid); border-radius: 2px; }
+
+  .sidebar-section {
+    margin-bottom: 6px;
+  }
+  .sidebar-heading {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--slate);
+    padding: 12px 20px 4px;
+    opacity: 0.7;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 20px;
+    font-size: 13px; font-weight: 400;
+    color: #334155;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    line-height: 1.4;
+  }
+  .sidebar-item:hover {
+    background: #e8f4f4;
+    color: var(--teal);
+  }
+  .sidebar-item.active {
+    background: #e0f2f1;
+    color: var(--teal);
+    border-left-color: #1B4FD8;
+    font-weight: 500;
+  }
+  .sidebar-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; flex-shrink: 0;
+    background: #1B4FD8;
+    color: white;
+    font-size: 10px; font-weight: 600;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+  .sidebar-item.active .sidebar-num { background: var(--teal); }
+  .sidebar-dot {
+    width: 6px; height: 6px; flex-shrink: 0;
+    background: var(--mid); border-radius: 50%;
+  }
+  .sidebar-item.active .sidebar-dot,
+  .sidebar-item:hover .sidebar-dot { background: var(--teal); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .content {
+    max-width: 780px;
+    padding: 48px 56px 80px;
+  }
+
+  /* search highlight */
+  mark {
+    background: #fef08a;
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+
+  /* ── SECTION ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── PHASE BANNER ── */
+  .phase-banner {
+    display: flex; align-items: stretch;
+    border-radius: 8px; overflow: hidden;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(26,43,74,0.12);
+  }
+  .phase-banner-num {
+    background: #1B4FD8;
+    color: white;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 14px 18px;
+    display: flex; align-items: center; justify-content: center;
+    writing-mode: horizontal-tb;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+  .phase-banner-title {
+    background: var(--teal);
+    color: white;
+    font-size: 20px; font-weight: 600;
+    padding: 14px 22px;
+    display: flex; align-items: center;
+    flex: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .special-banner {
+    background: #1B4FD8;
+    color: white;
+    border-radius: 8px;
+    padding: 14px 22px;
+    margin-bottom: 32px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
+  .special-banner span { color: var(--teal); }
+
+  /* ── TYPOGRAPHY ── */
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700;
+    color: #1B4FD8;
+    margin-bottom: 20px;
+    line-height: 1.2;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--teal);
+  }
+  h2 {
+    font-size: 20px; font-weight: 600;
+    color: #1B4FD8;
+    margin-top: 36px; margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  h3 {
+    font-size: 16px; font-weight: 600;
+    color: var(--teal);
+    margin-top: 24px; margin-bottom: 8px;
+  }
+  h4 {
+    font-size: 14px; font-weight: 600;
+    color: var(--slate);
+    margin-top: 20px; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  p {
+    margin-bottom: 14px;
+    color: #334155;
+  }
+  ul {
+    margin: 8px 0 14px 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  ul li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 6px;
+    color: #334155;
+  }
+  ul li::before {
+    content: "•";
+    position: absolute; left: 4px;
+    color: var(--teal);
+    font-weight: 700;
+  }
+  ol {
+    margin: 8px 0 14px 0;
+    padding-left: 24px;
+  }
+  ol li { margin-bottom: 6px; color: #334155; }
+  strong { font-weight: 600; color: #1e293b; }
+
+  /* ── CALLOUTS ── */
+  .callout {
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    border-left: 4px solid var(--teal);
+    background: var(--ltgrey);
+  }
+  .callout-title {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .callout p { margin-bottom: 6px; font-size: 14px; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .callout.amber { border-left-color: #FCD34D; background: #fffbeb; }
+  .callout.amber .callout-title { color: var(--amber); }
+  .callout.red { border-left-color: var(--red); background: #fef2f2; }
+  .callout.red .callout-title { color: var(--red); }
+  .callout.green { border-left-color: var(--green); background: #ecfdf5; }
+  .callout.green .callout-title { color: var(--green); }
+  .callout.blue { border-left-color: var(--blue); background: #eff6ff; }
+  .callout.blue .callout-title { color: var(--blue); }
+  .callout.purple { border-left-color: var(--purple); background: #f5f3ff; }
+  .callout.purple .callout-title { color: var(--purple); }
+  .callout.navy { border-left-color: #1B4FD8; background: #f1f5f9; }
+  .callout.navy .callout-title { color: #1B4FD8; }
+
+  .guardrail li {
+    color: var(--red);
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .guardrail li::before { color: var(--red); content: "⚠"; left: 0; font-size: 12px; }
+
+  /* ── PROMPT BOX ── */
+  .prompt-box {
+    background: #1e2d3d;
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    border-left: 4px solid #FCD34D;
+  }
+  .prompt-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    color: #FCD34D;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .prompt-box pre {
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    color: #e2e8f0;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 6px; border: 1px solid #e2e8f0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead tr { background: #1B4FD8; }
+  thead th {
+    padding: 10px 14px;
+    text-align: left;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:nth-child(odd) { background: #fff; }
+  tbody td {
+    padding: 10px 14px;
+    color: #334155;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td strong { color: var(--navy); }
+
+  /* ── TOC PAGE ── */
+  .toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .toc-card {
+    background: var(--ltgrey);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex; align-items: center; gap: 12px;
+    transition: all 0.2s;
+    border-left: 4px solid transparent;
+  }
+  .toc-card:hover {
+    border-left-color: #1B4FD8;
+    background: #e8f4f4;
+    transform: translateX(2px);
+  }
+  .toc-card-num {
+    width: 28px; height: 28px; flex-shrink: 0;
+    background: #1440B8;
+    color: white;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    font-family: 'DM Mono', monospace;
+  }
+  .toc-card-text { font-size: 13px; font-weight: 500; color: var(--navy); }
+  .toc-card-sub { font-size: 11px; color: var(--slate); margin-top: 1px; }
+
+  /* ── COVER ── */
+  .cover-hero {
+    background: linear-gradient(135deg, #1B4FD8 0%, #1440B8 100%);
+    border-radius: 10px;
+    padding: 48px 40px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-hero::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(45,212,191,0.18);
+  }
+  .cover-hero::after {
+    content: '';
+    position: absolute; bottom: -20px; left: 40%;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(217,119,6,0.1);
+  }
+  .cover-eyebrow {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: #2DD4BF;
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px; font-weight: 700;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .cover-title span { color: #2DD4BF; }
+  .cover-subtitle {
+    font-size: 15px; color: #94a3b8;
+    margin-bottom: 24px;
+  }
+  .cover-meta {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .cover-badge {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #cbd5e1;
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+  .cover-badge.teal { background: rgba(14,124,123,0.25); border-color: var(--teal); color: #5eead4; }
+
+  .confidential-bar {
+    background: rgba(220,38,38,0.1);
+    border: 1px solid rgba(220,38,38,0.2);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 12px; font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 24px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── NO RESULTS ── */
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--slate);
+  }
+  .no-results h3 { font-size: 18px; margin-bottom: 8px; color: var(--navy); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 260px; }
+    .sidebar { transform: translateX(-100%); z-index: 90; }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .content { padding: 28px 24px 60px; }
+    .menu-toggle { display: block; }
+    .header-search input { width: 160px; }
+    .header-search input:focus { width: 180px; }
+    .toc-grid { grid-template-columns: 1fr; }
+    .cover-title { font-size: 30px; }
+  }
+
+  /* ── BACK TO TOP ── */
+  .back-top {
+    position: fixed; bottom: 24px; right: 24px;
+    width: 38px; height: 38px;
+    background: var(--teal);
+    color: white; border: none; border-radius: 50%;
+    cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(14,124,123,0.4);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .back-top.visible { opacity: 1; pointer-events: all; }
+
+  /* ── SIDEBAR OVERLAY (mobile) ── */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(0,0,0,0.4);
+  }
+  .overlay.open { display: block; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M3 12h18M3 6h18M3 18h18"/>
+    </svg>
+  </button>
+  <div class="header-logo">AI-Augmented <span>Design</span> Framework</div>
+  <span class="header-tag">Internal Playbook · v6</span>
+  <div class="header-search">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Search playbook…" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Escape')clearSearch()">
+  </div>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+
+  <div class="sidebar-section">
+    <div class="sidebar-heading">Start Here</div>
+    <a class="sidebar-item active" onclick="showSection('home')">
+      <span class="sidebar-dot"></span> Overview
+    </a>
+    <a class="sidebar-item" onclick="showSection('principles')">
+      <span class="sidebar-dot"></span> Core Principles
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-heading">Design Phases</div>
+    <a class="sidebar-item" onclick="showSection('phase1')">
+      <span class="sidebar-num">1</span> Discovery & Research
+    </a>
+    <a class="sidebar-item" onclick="showSection('phase2')">
+      <span class="sidebar-num">2</span> Define & Strategy
+    </a>
+    <a class="sidebar-item" onclick="showSection('phase3')">
+      <span class="sidebar-num">3</span> Ideation & Concept
+    </a>
+    <a class="sidebar-item" onclick="showSection('phase4')">
+      <span class="sidebar-num">4</span> UI/UX & Prototyping
+    </a>
+    <a class="sidebar-item" onclick="showSection('phase5')">
+      <span class="sidebar-num">5</span> Asset Production
+    </a>
+    <a class="sidebar-item" onclick="showSection('phase6')">
+      <span class="sidebar-num">6</span> Client Presentation
+    </a>
+    <a class="sidebar-item" onclick="showSection('phase7')">
+      <span class="sidebar-num">7</span> Developer Handoff
+    </a>
+    <a class="sidebar-item" onclick="showSection('phase8')">
+      <span class="sidebar-num">8</span> Post-Launch Review
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-heading">Special Sections</div>
+    <a class="sidebar-item" onclick="showSection('confidentiality')">
+      <span class="sidebar-dot"></span> Confidentiality Policy
+    </a>
+    <a class="sidebar-item" onclick="showSection('canvascode')">
+      <span class="sidebar-dot"></span> Canvas ↔ Code
+    </a>
+    <a class="sidebar-item" onclick="showSection('vibecoding')">
+      <span class="sidebar-dot"></span> Vibe Coding
+    </a>
+    <a class="sidebar-item" onclick="showSection('designerscode')">
+      <span class="sidebar-dot"></span> Designers & Code
+    </a>
+    <a class="sidebar-item" onclick="showSection('assetgen')">
+      <span class="sidebar-dot"></span> Asset Generation
+    </a>
+    <a class="sidebar-item" onclick="showSection('adminlayer')">
+      <span class="sidebar-dot"></span> AI as Admin Layer
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-heading">Tools & Growth</div>
+    <a class="sidebar-item" onclick="showSection('skillstack')">
+      <span class="sidebar-dot"></span> Designer Skill Stack
+    </a>
+    <a class="sidebar-item" onclick="showSection('thirtyday')">
+      <span class="sidebar-dot"></span> 30-Day Plan
+    </a>
+    <a class="sidebar-item" onclick="showSection('quickstart')">
+      <span class="sidebar-dot"></span> Quick Start
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-heading">Reference</div>
+    <a class="sidebar-item" onclick="showSection('platforms')">
+      <span class="sidebar-dot"></span> Core AI Platforms
+    </a>
+    <a class="sidebar-item" onclick="showSection('specialist')">
+      <span class="sidebar-dot"></span> Specialist Tools
+    </a>
+  </div>
+
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+<div class="content" id="mainContent">
+
+<!-- SEARCH RESULTS -->
+<div id="searchResults" class="section" style="display:none">
+  <h1>Search Results</h1>
+  <div id="searchOutput"></div>
+</div>
+
+<!-- HOME -->
+<div class="section active" id="sec-home">
+  <div class="cover-hero">
+    <div class="cover-eyebrow">Internal Playbook · 2025/2026 Edition · v6</div>
+    <div class="cover-title">AI-Augmented<br><span>Product Design</span><br>Framework</div>
+    <div class="cover-subtitle">For Service Designers working with external clients</div>
+    <div class="cover-meta">
+      <span class="cover-badge teal">8 Design Phases</span>
+      <span class="cover-badge">6 Special Sections</span>
+      <span class="cover-badge">Verified Evidence</span>
+      <span class="cover-badge">Prompt Templates</span>
+    </div>
+  </div>
+  <div class="confidential-bar">⚠ Confidential — Internal Use Only</div>
+  <div class="callout amber">
+    <div class="callout-title">How to use this playbook</div>
+    <p>This is an internal operations playbook — not a manifesto. Every technique here has been validated against the specific constraints of service-design work: external clients, shifting budgets, confidentiality requirements, and the need to be explainable and defensible under real pressure.</p>
+    <p>Tool names are current examples of a capability. The landscape moves fast. Capabilities are what matter. Core AI Platforms section: review quarterly.</p>
+  </div>
+  <h2>Contents</h2>
+  <div class="toc-grid">
+    <a class="toc-card" onclick="showSection('principles')">
+      <div class="toc-card-num">✦</div>
+      <div><div class="toc-card-text">Core Principles</div><div class="toc-card-sub">Evidence tiers, operating constraints</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('phase1')">
+      <div class="toc-card-num">1</div>
+      <div><div class="toc-card-text">Discovery & Research</div><div class="toc-card-sub">Synthesis, interviews, stakeholder mapping</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('phase2')">
+      <div class="toc-card-num">2</div>
+      <div><div class="toc-card-text">Define & Strategy</div><div class="toc-card-sub">HMW, problem statements, principles</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('phase3')">
+      <div class="toc-card-num">3</div>
+      <div><div class="toc-card-text">Ideation & Concept</div><div class="toc-card-sub">Divergent generation, multi-modal ideation</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('phase4')">
+      <div class="toc-card-num">4</div>
+      <div><div class="toc-card-text">UI/UX & Prototyping</div><div class="toc-card-sub">UI generation, screenshot-to-code, vibe coding</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('phase5')">
+      <div class="toc-card-num">5</div>
+      <div><div class="toc-card-text">Asset Production</div><div class="toc-card-sub">Image gen, Firefly, motion, IP safety</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('phase6')">
+      <div class="toc-card-num">6</div>
+      <div><div class="toc-card-text">Client Presentation</div><div class="toc-card-sub">Decks, objection prep, stakeholder alignment</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('phase7')">
+      <div class="toc-card-num">7</div>
+      <div><div class="toc-card-text">Developer Handoff</div><div class="toc-card-sub">Code Connect, MCP Server, Git Integration</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('phase8')">
+      <div class="toc-card-num">8</div>
+      <div><div class="toc-card-text">Post-Launch Review</div><div class="toc-card-sub">Analytics, heatmaps, iteration briefs</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('confidentiality')">
+      <div class="toc-card-num">★</div>
+      <div><div class="toc-card-text">Confidentiality Policy</div><div class="toc-card-sub">5-minute anonymisation protocol</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('canvascode')">
+      <div class="toc-card-num">★</div>
+      <div><div class="toc-card-text">Canvas ↔ Code</div><div class="toc-card-sub">Claude+Figma, MCP, Code Connect, Git</div></div>
+    </a>
+    <a class="toc-card" onclick="showSection('vibecoding')">
+      <div class="toc-card-num">★</div>
+      <div><div class="toc-card-text">Vibe Coding</div><div class="toc-card-sub">Concept to shareable prototype in 1 hour</div></div>
+    </a>
+  </div>
+</div>
+
+<!-- CORE PRINCIPLES -->
+<div class="section" id="sec-principles">
+  <h1>Core Principles</h1>
+  <p>Before applying any technique, every designer using AI tools in client work should hold these four principles. They are not aspirational — they are operating constraints.</p>
+
+  <h3>1. Capability-First, Not Tool-First</h3>
+  <p>AI tools will change. Capabilities — synthesis, generation, iteration, documentation — are stable. This framework is built around what AI can do, not what any product is called today. When a tool is named, it is a current example of a capability, not a permanent endorsement.</p>
+
+  <h3>2. Evidence-Led</h3>
+  <p>Every recommendation here has a validation path. Where real teams have published or shared outcomes, those are cited directly. Where first-principles reasoning fills a gap, that is flagged explicitly. No company's approach dominates this framework.</p>
+
+  <h3>3. Service-Company Aware</h3>
+  <p>This was built for service work from the start. The specific constraints that shape every recommendation:</p>
+  <ul>
+    <li><strong>Multiple clients simultaneously:</strong> AI workflows must be isolated per client.</li>
+    <li><strong>Defensibility over novelty:</strong> Every AI-assisted output must be explainable to a client who may distrust AI.</li>
+    <li><strong>Stewardship, not ownership:</strong> Designers here guide the client's vision. AI tools amplify your judgement — they do not substitute for it.</li>
+    <li><strong>Confidentiality is a hard constraint:</strong> Client data must never be fed into external AI tools without an explicit anonymisation step.</li>
+    <li><strong>Speed and quality must coexist:</strong> Time saved on generation must be invested in quality review.</li>
+  </ul>
+
+  <h3>4. The Deterministic Output Problem</h3>
+  <p>AI produces confident-sounding output for precise tasks. That output still needs checking.</p>
+  <div class="callout amber">
+    <div class="callout-title">Core Rule</div>
+    <p>AI output for precise or factual tasks — accessibility standards, component specs, legal copy, numeric data — requires human review before use. The time saved on generation does not offset the time lost to unchecked errors.</p>
+  </div>
+
+  <h2>Evidence Tiers</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Label</th><th>What It Means</th></tr></thead>
+    <tbody>
+      <tr><td><strong>✓ Verified Evidence (blue)</strong></td><td>Published research, documented case studies, or named practitioner accounts that are publicly verifiable.</td></tr>
+      <tr><td><strong>◈ First-Principles Reasoning (amber)</strong></td><td>Directional logic drawn from how AI tools actually behave. Specific numbers are illustrative, not measured.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- PHASE 1 -->
+<div class="section" id="sec-phase1">
+  <div class="phase-banner"><div class="phase-banner-num">Phase 1</div><div class="phase-banner-title">Discovery & Client Research</div></div>
+
+  <h2>AI Use Cases</h2>
+  <p>Discovery is where AI provides the highest-leverage assistance with the lowest risk of confidentiality exposure — because good discovery AI work operates on public signals and anonymised research.</p>
+  <ul>
+    <li><strong>Secondary research synthesis:</strong> AI processes competitor analyses, sector reports, and analogous company reviews rapidly.</li>
+    <li><strong>Interview guide generation:</strong> AI drafts topic-structured discussion guides from a brief.</li>
+    <li><strong>Transcript processing:</strong> AI identifies themes, quotes, and patterns from anonymised interview transcripts at scale.</li>
+    <li><strong>Affinity clustering:</strong> AI pre-sorts observations into thematic clusters for team review.</li>
+    <li><strong>Stakeholder mapping:</strong> AI drafts stakeholder maps and influence matrices from a project brief.</li>
+    <li><strong>Long document analysis:</strong> Use Gemini's long-context capability or NotebookLM to process 100+ page documents in a single pass with cited summaries.</li>
+    <li><strong>Persistent project context:</strong> Use Claude Projects or ChatGPT custom GPTs to maintain research context across sessions. Anonymise all inputs before loading.</li>
+  </ul>
+
+  <div class="callout purple">
+    <div class="callout-title">Platforms</div>
+    <p>Primary: Claude or Gemini for synthesis. Gemini / NotebookLM for long documents and Google Drive research packs. ChatGPT for multimodal research inputs. Specialist tools: Dovetail for research repositories, Perplexity for sourced secondary research.</p>
+  </div>
+
+  <h4>Prompt Template — Transcript Synthesis</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>ROLE: You are a senior UX researcher.
+TASK: Analyse the following interview transcript and produce:
+  1. Top 5 themes with supporting quotes (anonymised)
+  2. Key tensions or contradictions observed
+  3. Unanswered questions that warrant follow-up
+  4. One surprising finding if any
+TRANSCRIPT: [paste anonymised transcript here]
+FORMAT: Structured output with quotes in block format.</pre></div>
+
+  <h4>Prompt Template — Competitive Research</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>ROLE: You are a competitive research analyst.
+TASK: Review this [industry] and produce a landscape summary:
+  1. Key player positioning (max 6 companies)
+  2. Feature gap analysis
+  3. Underserved user needs visible from public signals
+  4. UX and design patterns across the category
+CONTEXT: [paste anonymised sector description]
+Output as a structured brief shareable with a design team.</pre></div>
+
+  <h2>Proof of Results</h2>
+  <div class="callout blue">
+    <div class="callout-title">✓ Verified Evidence</div>
+    <p>Nielsen Norman Group (2024): AI-assisted affinity diagramming reduced synthesis time by 30–40% in controlled study conditions, but increased divergence risk when outputs were not anchored to direct researcher review.</p>
+  </div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never feed raw client transcripts into external AI tools — anonymise first using the 5-minute protocol in the Confidentiality section.</li>
+      <li>Always human-review AI-generated interview guides for leading questions and cultural insensitivity.</li>
+      <li>Never treat AI-synthesised themes as findings — they are hypotheses.</li>
+      <li>Never use AI to generate research citations without verifying the source exists.</li>
+    </ul>
+  </div>
+
+  <div class="callout green">
+    <div class="callout-title">⚡ Quick Win</div>
+    <p>Take the transcript or notes from your current discovery phase. Paste an anonymised version into Claude with the synthesis prompt. Use the output as a starting point for your next team synthesis session — not as the output itself.</p>
+  </div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="section" id="sec-phase2">
+  <div class="phase-banner"><div class="phase-banner-num">Phase 2</div><div class="phase-banner-title">Define & Design Strategy</div></div>
+
+  <h2>AI Use Cases</h2>
+  <ul>
+    <li><strong>How Might We generation:</strong> Given a problem space, AI generates 20–40 HMW questions in under a minute.</li>
+    <li><strong>Problem statement drafting:</strong> AI drafts multiple framings of a design brief from research inputs.</li>
+    <li><strong>Persona synthesis:</strong> AI combines interview themes into proto-personas for team alignment. Always validate against real user data.</li>
+    <li><strong>Design principles generation:</strong> AI drafts candidate design principles from a brief or research summary.</li>
+    <li><strong>Opportunity prioritisation:</strong> AI scores and ranks opportunities against business goals and user needs when given explicit criteria.</li>
+    <li><strong>Persistent brief context:</strong> Load the anonymised project brief into Claude Projects at the start of the engagement.</li>
+  </ul>
+
+  <div class="callout purple">
+    <div class="callout-title">Platforms</div>
+    <p>Primary: Claude or ChatGPT for framing, HMW generation, and principles drafting. Claude Projects or ChatGPT custom GPTs for persistent project context. Gemini if research material lives in Google Drive.</p>
+  </div>
+
+  <h4>Prompt Template — Define Phase Starter</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>ROLE: You are a design strategist.
+CONTEXT: [paste anonymised research summary — max 500 words]
+TASK:
+  1. Generate 15 'How Might We' questions across 3 themes
+  2. Draft 3 alternative problem statement framings
+  3. Propose 4–5 candidate design principles
+     (name, one-line description, design implication for each)
+  4. Rank the top 5 opportunities by user impact and business fit
+CONSTRAINT: Plain language — defensible to a non-design client.</pre></div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never let AI-generated personas substitute for direct user research — they are placeholder hypotheses only.</li>
+      <li>Always have a human own the final problem statement — it is the most consequential design decision of the project.</li>
+      <li>Never present AI-drafted design principles to a client without team review.</li>
+    </ul>
+  </div>
+
+  <div class="callout green">
+    <div class="callout-title">⚡ Quick Win</div>
+    <p>Before your next client kick-off, use the define phase prompt on an anonymised version of the brief. Print the outputs. Use them as provocation material in the opening session rather than building from a blank whiteboard.</p>
+  </div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="section" id="sec-phase3">
+  <div class="phase-banner"><div class="phase-banner-num">Phase 3</div><div class="phase-banner-title">Ideation & Concept Design</div></div>
+
+  <h2>AI Use Cases</h2>
+  <ul>
+    <li><strong>Concept generation:</strong> AI generates 20–40 rough concept directions from a brief. Volume and speed matter here.</li>
+    <li><strong>Analogous inspiration:</strong> AI identifies how analogous industries have solved similar problems.</li>
+    <li><strong>Anti-pattern exploration:</strong> Prompting AI to generate the worst possible solution often surfaces useful boundary conditions.</li>
+    <li><strong>Multi-modal ideation:</strong> Sketch a rough concept on paper or iPad. Photograph it. Upload to Claude or ChatGPT with the prompt 'Interpret this sketch as a UI concept and generate 5 variations.'</li>
+    <li><strong>Motion concept exploration:</strong> Use Rive for interaction and animation direction exploration.</li>
+  </ul>
+
+  <div class="callout purple">
+    <div class="callout-title">Platforms</div>
+    <p>Primary: Claude or ChatGPT for concept generation and sketch interpretation. Rive for motion concept exploration. Adobe Firefly or Midjourney for visual concept imagery.</p>
+  </div>
+
+  <h4>Prompt Template — Divergent Concept Generation</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>ROLE: You are a lateral-thinking design strategist.
+PROBLEM: [one-sentence problem statement]
+USER: [one-line user description — anonymised]
+TASK: Generate 20 distinct concept directions. For each:
+  - Concept name (2–4 words)
+  - Core idea (1 sentence)
+  - What makes it different from obvious solutions
+RULES:
+  - Prioritise novelty over feasibility at this stage
+  - Include at least 3 counterintuitive concepts
+  - No concept should resemble another in this list</pre></div>
+
+  <h4>Prompt Template — Sketch to Concept Variations</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>I have sketched a rough UI concept [attach image].
+Interpret this sketch and generate 5 distinct variations:
+  1. A version that prioritises simplicity
+  2. A version that prioritises data density
+  3. A version optimised for mobile-first
+  4. A version that challenges the layout convention
+  5. A version the designer would least expect
+
+For each: describe the layout, key interaction, and
+what design principle it prioritises.</pre></div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never present AI-generated concepts directly to a client — they require designer curation, development, and narrative.</li>
+      <li>AI homogenises ideation output towards the most common design patterns. Always force-include unexpected directions.</li>
+      <li>The anti-pattern exercise is one of the most reliable ways to counteract AI's tendency toward generic output.</li>
+    </ul>
+  </div>
+
+  <div class="callout green">
+    <div class="callout-title">⚡ Quick Win</div>
+    <p>Run the anti-pattern prompt on your current brief before your next ideation session. Share the worst-solutions list with the team at the start. It is a reliable divergent warm-up that surfaces useful design constraints in under 10 minutes.</p>
+  </div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="section" id="sec-phase4">
+  <div class="phase-banner"><div class="phase-banner-num">Phase 4</div><div class="phase-banner-title">UI/UX Design, Generation & Prototyping</div></div>
+
+  <p>Three distinct modes of AI assistance now exist in parallel: AI as writing assistant, AI as UI generator, and AI as code generator. Each requires different skills and different guardrails.</p>
+
+  <h2>Writing & Copy Assistance</h2>
+  <ul>
+    <li><strong>UI copy drafting:</strong> Microcopy, button labels, empty states, error messages, and onboarding text at speed.</li>
+    <li><strong>Accessibility copy:</strong> ARIA labels, alt text, and screen reader descriptions for components.</li>
+    <li><strong>User flow diagramming:</strong> AI generates Mermaid-compatible flow diagrams from a text description of a process.</li>
+  </ul>
+
+  <h2>UI Generation</h2>
+  <ul>
+    <li><strong>Screen layout from prompt:</strong> Tools like Google Stitch, Uizard, and v0 produce Figma-importable or code-based screen designs from text. Google Stitch (formerly Galileo AI, now a free Google Labs tool running on Gemini) is purpose-built for this.</li>
+    <li><strong>Wireframe to high-fidelity:</strong> Upload a rough wireframe sketch. AI generates a styled, high-fidelity version applying a design system or described visual style.</li>
+    <li><strong>Design system-constrained generation:</strong> Provide the system's tokens, component names, and style rules as context.</li>
+    <li><strong>Component generation in v0:</strong> Use v0 by Vercel to generate individual React/Tailwind components from a text description.</li>
+  </ul>
+
+  <h2>Interactive Prototyping</h2>
+  <ul>
+    <li><strong>Vibe-coded interactive prototype:</strong> Figma Make, Lovable, and Bolt.new produce working interactive prototypes from a Figma frame or text prompt.</li>
+    <li><strong>Screenshot to working component:</strong> Take a screenshot of an existing UI element. Upload to Claude or ChatGPT. Prompt: generate a working React component that matches this design.</li>
+    <li><strong>Ask Claude to generate a working component:</strong> In any Claude conversation, describe a UI component or screen and ask Claude to generate it as working HTML or React. Claude renders a live preview directly in the conversation — no separate tool, no setup.</li>
+  </ul>
+
+  <div class="callout purple">
+    <div class="callout-title">Platforms</div>
+    <p>Writing: Claude, ChatGPT, Figma AI. UI Generation: Figma AI, v0 (Vercel), Google Stitch, ChatGPT. Interactive prototyping: Figma AI (Make), Lovable, Bolt.new, Replit. Screenshot-to-code: Claude, ChatGPT (GPT-4o), Cursor. Accessibility: Stark, axe DevTools.</p>
+  </div>
+
+  <h4>Prompt Template — UI Generation with Design System Constraints</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>Generate a [screen name] screen for a [product type].
+
+Design system constraints:
+  Colours: [list primary, secondary, surface, error tokens]
+  Typography: [heading and body type scales]
+  Spacing scale: [e.g. 4, 8, 12, 16, 24, 32, 48px]
+  Components available: [list: Button, Card, Input, Nav, etc.]
+  Border radius: [value]
+
+Screen requirements:
+  Primary action: [what the user is trying to do]
+  Key content: [what must appear on this screen]
+  Constraints: [mobile-first / desktop / accessibility priority]
+
+Output as: React with Tailwind / HTML with CSS / Figma description</pre></div>
+
+  <h4>Prompt Template — Screenshot to Component</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>I am attaching a screenshot of a UI component. [attach image]
+
+Generate a working React component that matches this design.
+Use Tailwind CSS for styling.
+
+Requirements:
+  - Match the visual design as closely as possible
+  - Include all visible states (default, hover, active, disabled)
+  - Add appropriate ARIA attributes for accessibility
+  - Use semantic HTML elements
+  - Add TypeScript props interface
+
+Flag any design decisions you had to infer from the screenshot.</pre></div>
+
+  <h2>Honest Limitations of AI UI Generation</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Limitation</th><th>How to work around it</th></tr></thead>
+    <tbody>
+      <tr><td>Defaults to generic SaaS patterns — dashboard layouts, card grids, sidebar navigation</td><td>Provide explicit design principles and reference unusual layouts in your prompt.</td></tr>
+      <tr><td>Cannot understand business context or user mental models</td><td>You must provide this as prompt context.</td></tr>
+      <tr><td>Design system compliance degrades at scale</td><td>Generate at component level, not page level. Validate each component.</td></tr>
+      <tr><td>Accessibility is inconsistently handled</td><td>Always run Stark or axe DevTools on AI-generated UI.</td></tr>
+      <tr><td>Copy is always placeholder-quality</td><td>Treat all AI-generated copy as a first draft requiring brand voice review.</td></tr>
+      <tr><td>Visual hierarchy is often flat</td><td>Apply typographic scale and visual weight manually after generation.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never ship AI-generated UI copy without brand voice review.</li>
+      <li>Never treat AI accessibility flagging as a full audit — run Stark or axe DevTools on all AI-generated UI.</li>
+      <li>Never assume design system compliance in AI-generated components — validate each one.</li>
+      <li>AI-generated user flows skip edge cases by default. Always add error paths and empty states manually.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PHASE 5 -->
+<div class="section" id="sec-phase5">
+  <div class="phase-banner"><div class="phase-banner-num">Phase 5</div><div class="phase-banner-title">Asset Creation & Visual Production</div></div>
+
+  <h2>AI Use Cases</h2>
+  <ul>
+    <li><strong>Concept mockup imagery:</strong> AI generates placeholder illustrations and mood board imagery for early presentations.</li>
+    <li><strong>Generative Fill for photo editing:</strong> Adobe Firefly's Generative Fill edits existing photography in context — removes objects, extends backgrounds, replaces elements.</li>
+    <li><strong>Vector asset generation:</strong> Adobe Firefly generates editable vector assets. Recraft is purpose-built for vector and UI illustration.</li>
+    <li><strong>Motion and video assets:</strong> Adobe Firefly Video and Runway generate short motion assets for UI demos and concept animations.</li>
+  </ul>
+
+  <div class="callout purple">
+    <div class="callout-title">Platforms</div>
+    <p>Commercial delivery: Adobe Firefly only. Exploration and mood boarding: ChatGPT (DALL·E 3), Gemini. Vector and UI illustration: Adobe Firefly, Recraft. Photo editing in context: Adobe Firefly (Photoshop Generative Fill). Motion assets: Adobe Firefly Video, Runway.</p>
+  </div>
+
+  <div class="callout red">
+    <div class="callout-title">Copyright & Client IP — Critical</div>
+    <p>Adobe Firefly is currently the only major platform with clear commercial licensing for client asset delivery. All other tools require individual IP policy verification before use on client work. Disclose AI asset use to clients where contractually required. This legal area is evolving — review tool policies at the start of every major project.</p>
+  </div>
+
+  <h4>Prompt Template — Style Anchor</h4>
+  <div class="prompt-box"><div class="prompt-label">Style Anchor — paste at start of every generation prompt</div><pre>Style: [flat vector / line art / isometric / hand-drawn]
+Stroke weight: [e.g. 2px consistent / none]
+Colour palette: [max 5 hex codes]
+Mood: [professional / playful / minimal / warm / bold]
+Avoid: [gradients / shadows / photorealism / faces / etc.]
+
+SUBJECT: [specific scene or concept for this asset]
+
+NOTE: AI has no memory between sessions. Paste the full
+STYLE ANCHOR unchanged at the start of every generation
+prompt for this project to maintain visual consistency.</pre></div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never deliver AI-generated images to a client without verifying the tool's commercial licensing terms.</li>
+      <li>Always maintain the style anchor document for a project — AI has no memory between sessions.</li>
+      <li>Never present AI-generated assets as original commissioned illustration without disclosure.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PHASE 6 -->
+<div class="section" id="sec-phase6">
+  <div class="phase-banner"><div class="phase-banner-num">Phase 6</div><div class="phase-banner-title">Client Presentation & Stakeholder Alignment</div></div>
+
+  <h2>AI Use Cases</h2>
+  <ul>
+    <li><strong>Deck structure and narrative:</strong> AI drafts a presentation flow from a brief.</li>
+    <li><strong>AI-native deck creation:</strong> Gamma generates a full slide deck from a text brief or document. Best for internal presentations and early concept decks — not polished final deliverables.</li>
+    <li><strong>Deck narrative critique:</strong> Upload your current deck to Claude or ChatGPT. Ask it to critique the narrative structure, identify gaps in the argument, and flag slides where a client stakeholder might disengage.</li>
+    <li><strong>Objection preparation:</strong> AI generates likely client objections to a design recommendation and drafts responses.</li>
+    <li><strong>Interactive prototype for sign-off:</strong> A working prototype the client can interact with produces faster, higher-quality sign-off than a static deck.</li>
+  </ul>
+
+  <div class="callout purple">
+    <div class="callout-title">Platforms</div>
+    <p>Deck creation: Gamma (AI-native). Deck critique and narrative: Claude, ChatGPT. Executive summaries and speaker notes: Claude, ChatGPT. Interactive prototypes for sign-off: Figma Make, Lovable, Replit.</p>
+  </div>
+
+  <h4>Prompt Template — Design Decision Summary</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>ROLE: Senior design consultant presenting to a non-design
+client stakeholder.
+
+Write a defensible decision summary for this recommendation:
+  Decision: [describe the design decision]
+  Rationale: [why this approach]
+  Alternatives considered: [what was rejected and why]
+  User evidence: [anonymised research insight]
+  Business implication: [connection to client goals]
+
+Tone: Professional, confident, no jargon.
+Length: One paragraph for email or slide note.
+End with: 'We recommend [X] because [Y]. Next step is [Z].'</pre></div>
+
+  <h4>Prompt Template — Objection Preparation</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>I am presenting this design direction to a client stakeholder:
+[brief description of the recommendation]
+
+Stakeholder profile: [conservative / technically minded /
+brand-focused / budget-focused — describe]
+
+Generate 8 likely objections. For each:
+  1. The objection as the stakeholder might phrase it
+  2. A response that addresses the concern while holding
+     the design position
+  3. A fallback compromise if the main response fails</pre></div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never use AI to generate client-specific strategic recommendations — AI does not know your client's business.</li>
+      <li>Always human-review AI-drafted executive summaries — they often miss the nuance that makes a recommendation land.</li>
+      <li>Gamma-generated decks are first drafts only — never share with a client without significant designer review.</li>
+    </ul>
+  </div>
+
+  <div class="callout green">
+    <div class="callout-title">⚡ Quick Win</div>
+    <p>Before your next client presentation, run the objection preparation prompt. Brief a colleague to challenge you using the AI-generated objections. A 20-minute rehearsal with this material produces a measurably more confident presentation.</p>
+  </div>
+</div>
+
+<!-- PHASE 7 -->
+<div class="section" id="sec-phase7">
+  <div class="phase-banner"><div class="phase-banner-num">Phase 7</div><div class="phase-banner-title">Developer Handoff & Collaboration</div></div>
+
+  <h2>AI Use Cases</h2>
+  <ul>
+    <li><strong>Spec documentation generation:</strong> AI takes a design description and produces structured component specifications.</li>
+    <li><strong>Acceptance criteria drafting:</strong> AI drafts acceptance criteria for design tickets from a component or interaction description.</li>
+    <li><strong>CSS and design token generation:</strong> AI translates design system values into CSS custom properties, Tailwind config, or design token JSON.</li>
+    <li><strong>Handoff documentation:</strong> AI structures design decisions, component states, accessibility requirements, and interaction notes into a complete handoff document.</li>
+  </ul>
+
+  <div class="callout purple">
+    <div class="callout-title">Platforms</div>
+    <p>Spec and documentation: Claude, ChatGPT. Figma handoff: Dev Mode AI, Code Connect, MCP Server, Git Integration — all Figma-native. Canvas-to-code pipeline: see Specialist Tools and Canvas ↔ Code section. AI in client codebase: see decision framework below.</p>
+  </div>
+
+  <h2>Tools — Developer Handoff</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Capability</th><th>Tools & Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Figma Dev Mode with AI</strong></td><td>Native Figma handoff environment. Generates code hints, CSS values, and component notes directly from design structure. Best starting point for all handoffs — no plugin required.</td></tr>
+      <tr><td><strong>Figma Code Connect</strong></td><td>Links Figma components to their actual production code in the codebase. When a developer inspects a component in Dev Mode, they see the real import statement and correct prop names — not AI-generated approximations. The Code Connect UI supports GitHub connection with AI suggestions to find the right code file — no coding required from the designer.</td></tr>
+      <tr><td><strong>Figma MCP Server</strong></td><td>Brings live Figma design context directly into AI coding tools — Cursor, VS Code, Windsurf, and Claude. The AI reads the actual design file structure during code generation rather than working from a screenshot. This is the infrastructure that makes Claude + Figma integration work.</td></tr>
+      <tr><td><strong>Figma Git Integration</strong></td><td>Designers can branch, commit, and merge Figma files directly to GitHub or GitLab repositories. Design files become living branches in the same repository as production code. Pull requests show visual diffs alongside code diffs. Requires Git fluency from the designer.</td></tr>
+      <tr><td><strong>Canvas → code pipeline</strong></td><td>Anima, Locofy, Builder.io, Pencil.dev — see Specialist Tools section and Canvas ↔ Code special section.</td></tr>
+      <tr><td><strong>Design system documentation</strong></td><td>Zeroheight with AI-generated component docs from Figma specs. Supernova for active token management.</td></tr>
+      <tr><td><strong>Ticket and spec ingestion</strong></td><td>Linear AI and Jira AI accept structured component specs and generate tickets.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>AI Coding Tool Decision Framework</h2>
+  <p>When a designer is working in a client's codebase, the choice of AI coding tool is answered by three questions first:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Question</th><th>Why it determines tool choice</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. What has the client's IT policy approved?</strong></td><td>Enterprise IT policies often have an approved vendor list. Ask the development lead before installing any AI coding tool on a client project.</td></tr>
+      <tr><td><strong>2. Which tool's data retention policy is compatible with confidentiality requirements?</strong></td><td>All three major AI coding tools send code to external servers for processing. Confirm which policy the client's legal or IT team accepts.</td></tr>
+      <tr><td><strong>3. Does the client's dev team already use a particular tool?</strong></td><td>Working in the same AI coding environment as the development team reduces friction and improves code review.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>Prompt Template — Component Specification</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>Generate a developer-ready component specification for:
+Component: [component name]
+Purpose: [what it does in one sentence]
+
+Include:
+  1. Visual states (default, hover, active, disabled, error, loading)
+  2. Responsive behaviour (mobile/tablet/desktop)
+  3. Accessibility (ARIA labels, keyboard nav, focus states)
+  4. Content requirements (character limits, edge cases)
+  5. Animation/transition specs if applicable
+  6. Integration dependencies (APIs, data requirements)
+
+Format as a structured spec a developer can work from directly.</pre></div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never send AI-generated specifications to developers without designer review — AI invents plausible-sounding technical details.</li>
+      <li>Never choose an AI coding tool for a client codebase without answering the three-question framework first.</li>
+      <li>Always work in a branch when making code changes — never directly on main.</li>
+      <li>Never use AI coding tools to touch backend files, API routes, authentication, or database logic.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PHASE 8 -->
+<div class="section" id="sec-phase8">
+  <div class="phase-banner"><div class="phase-banner-num">Phase 8</div><div class="phase-banner-title">Post-Launch Review & Iteration</div></div>
+
+  <h2>AI Use Cases</h2>
+  <ul>
+    <li><strong>Analytics narrative:</strong> AI translates raw analytics data into plain-language narrative for client reporting.</li>
+    <li><strong>Heatmap and session interpretation:</strong> Hotjar AI and Microsoft Clarity AI surface patterns without manual review of every recording.</li>
+    <li><strong>User feedback synthesis:</strong> App store reviews, NPS comments, support tickets — AI identifies themes and priority issues from high-volume qualitative feedback.</li>
+    <li><strong>Sentiment analysis at scale:</strong> AI sentiment analysis produces a prioritised issue list from large volumes of user feedback.</li>
+    <li><strong>Automated usability test analysis:</strong> Maze AI generates insight summaries from unmoderated usability test sessions.</li>
+    <li><strong>Iteration brief generation:</strong> AI drafts an iteration brief from post-launch findings, structuring issues into priority tiers.</li>
+  </ul>
+
+  <div class="callout purple">
+    <div class="callout-title">Platforms</div>
+    <p>Analytics narrative: Claude, ChatGPT. Heatmap interpretation: Hotjar AI, Microsoft Clarity AI. User feedback synthesis: Dovetail AI, Notably. Usability test analysis: Maze AI. Documentation: Claude, ChatGPT, Zeroheight.</p>
+  </div>
+
+  <h4>Prompt Template — Analytics to Design Insight</h4>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>I have the following post-launch analytics data:
+[paste anonymised metrics: drop-off rates, task completion,
+ error rates, time on task, NPS scores, etc.]
+
+Translate this data into:
+  1. Plain-language summary for a non-technical client
+  2. Top 3 design problems implied by the data
+  3. Prioritised iteration recommendations with design rationale
+  4. Metrics to track in the next iteration cycle
+
+Flag any data gaps that make these conclusions uncertain.
+Do not state causation — state correlation and hypothesis only.</pre></div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never allow AI to state causal conclusions from correlation in analytics data — always frame as hypotheses.</li>
+      <li>Never present AI-generated analytics narratives to clients without verifying the numbers cited are accurate.</li>
+      <li>Always have a human frame the strategic implications — AI produces analysis, not judgement.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- CONFIDENTIALITY -->
+<div class="section" id="sec-confidentiality">
+  <div class="special-banner">Special Section — <span>Client Confidentiality Policy</span></div>
+
+  <div class="callout red">
+    <div class="callout-title">Confidentiality Rule</div>
+    <p>No client-identifying information may be entered into an external AI tool without completing the 5-minute anonymisation protocol below. This includes: client names, product names, URLs, employee names, financial data, strategic plans, user research with identifying information, brand guidelines, or any document a client would consider confidential.</p>
+  </div>
+
+  <h2>5-Minute Anonymisation Protocol</h2>
+  <ol>
+    <li>Replace client name with a generic descriptor: 'a mid-market SaaS company'</li>
+    <li>Replace product names with functional descriptions: 'the customer dashboard'</li>
+    <li>Remove all employee names, titles, and identifying quotes</li>
+    <li>Remove all URLs, app store links, and brand identifiers</li>
+    <li>Replace specific financial or commercial figures with ranges or remove entirely</li>
+    <li>Replace participant names in research with 'User A', 'User B' etc.</li>
+    <li>Read the anonymised version — if you could identify the client from it, anonymise further</li>
+  </ol>
+
+  <h2>What Is Safe to Input</h2>
+  <ul>
+    <li><strong>Safe:</strong> Anonymised problem statements</li>
+    <li><strong>Safe:</strong> Generic industry context without client-specific details</li>
+    <li><strong>Safe:</strong> Your own design thinking and hypotheses</li>
+    <li><strong>Safe:</strong> Public information about competitors or market trends</li>
+    <li><strong>NOT safe:</strong> Raw interview transcripts with participant names</li>
+    <li><strong>NOT safe:</strong> Client briefs, contracts, or strategy documents</li>
+    <li><strong>NOT safe:</strong> Unpublished product roadmaps or feature plans</li>
+    <li><strong>NOT safe:</strong> Any data covered by NDA</li>
+  </ul>
+
+  <h2>Platform Data Policies</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Platform</th><th>Key data policy note</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Claude (Anthropic)</strong></td><td>Claude for Teams and Enterprise: conversations not used for model training. Free and Pro tiers: review current policy. Claude Projects maintain context across sessions within the same workspace.</td></tr>
+      <tr><td><strong>ChatGPT (OpenAI)</strong></td><td>Team and Enterprise plans: data isolation available. Free and Plus tiers may use conversations for training. Verify your organisation's account tier before use with client material.</td></tr>
+      <tr><td><strong>Gemini (Google)</strong></td><td>Gemini for Workspace: governed by Google Workspace enterprise terms. Personal Gemini Advanced: separate policy. NotebookLM: separate policy — review independently.</td></tr>
+      <tr><td><strong>Figma AI</strong></td><td>Governed by Figma's enterprise terms for paid plans. Review before using AI features with confidential client files.</td></tr>
+      <tr><td><strong>Adobe Firefly</strong></td><td>Adobe's enterprise terms apply for Creative Cloud for Enterprise. Consumer Creative Cloud: review separately.</td></tr>
+      <tr><td><strong>Cursor</strong></td><td>Sends code to Anthropic/OpenAI for processing. Privacy mode available — enable by default for client codebase work.</td></tr>
+      <tr><td><strong>GitHub Copilot</strong></td><td>Business/Enterprise: code not used for model training. Individual plan: different policy. Always use Business or Enterprise on client projects.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- CANVAS ↔ CODE -->
+<div class="section" id="sec-canvascode">
+  <div class="special-banner">Special Section — <span>Canvas ↔ Code</span></div>
+
+  <p>Four distinct directions of translation now exist between design files and code. Before exploring each direction, three Figma-native capabilities underpin how modern canvas-to-code works:</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Figma Infrastructure</th><th>What It Does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Figma MCP Server</strong></td><td>Connects live Figma files directly to AI coding tools (Cursor, VS Code, Windsurf, Claude). The AI reads actual design structure, component properties, and token values during code generation — not screenshots. Requires developer setup.</td></tr>
+      <tr><td><strong>Figma Code Connect</strong></td><td>Maps Figma components to their real production code. Developers see the actual import statement and correct props from the codebase — not AI-generated approximations. Requires developer setup via CLI or the Code Connect UI with GitHub.</td></tr>
+      <tr><td><strong>Figma Git Integration</strong></td><td>Design files as branches in the same Git repository as production code. Designers branch, commit, and merge in Figma. Pull requests show visual diffs alongside code diffs. Eliminates design file drift.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout amber">
+    <div class="callout-title">Important</div>
+    <p>These three capabilities each require developer setup — the designer's role is to request them from the development lead at the start of a project, and design in a way that takes advantage of them.</p>
+  </div>
+
+  <h2>A. Claude + Figma — The Native Integration</h2>
+  <p>Claude's Figma integration reads live Figma files through the Figma API — understanding component relationships, auto-layout logic, design system connections, and layer structure. Unlike screenshot-based tools, it reads actual design structure.</p>
+
+  <h3>What This Enables</h3>
+  <ul>
+    <li><strong>Design-aware code generation:</strong> Claude reads your actual Figma file and generates component code that reflects the real design structure.</li>
+    <li><strong>Design system audit:</strong> Ask Claude to identify components that are inconsistent with the design system.</li>
+    <li><strong>System-aware new component generation:</strong> Claude generates new components that match the established system's patterns, spacing, and naming conventions.</li>
+    <li><strong>Handoff documentation from live files:</strong> Claude reads the Figma file and produces component specifications and accessibility notes without a documentation sprint.</li>
+  </ul>
+
+  <h3>The Role of the Figma MCP Server</h3>
+  <p>When the MCP server is connected, Claude reads exact component properties, spacing values, and token references rather than inferring them from a screenshot. The difference in code output quality is significant. Ask the development lead to configure the Figma MCP server alongside Cursor or VS Code at the start of a project.</p>
+
+  <h2>B. Canvas → Code — Pipeline Tools</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Approach & Best For</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Anima</strong></td><td>Figma plugin → React/Vue/HTML. Best for isolated component work where a developer reviews and integrates.</td></tr>
+      <tr><td><strong>Locofy</strong></td><td>Figma → production-oriented components with framework selection. More developer-focused output.</td></tr>
+      <tr><td><strong>Builder.io</strong></td><td>Figma → CMS-editable pages. Best for content-heavy marketing or landing page work.</td></tr>
+      <tr><td><strong>Pencil.dev</strong></td><td>Design canvas inside VS Code/Cursor. Design as code in the same repo. MCP + Claude Code for pixel-perfect output. Best for teams sharing a codebase — eliminates handoff entirely.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>C. Screenshot → Code</h2>
+  <p>The most accessible direction — no Figma integration or plugin required. A screenshot of any UI element can be converted to working code using Claude, ChatGPT (GPT-4o), or AI coding tools with vision capability.</p>
+  <ul>
+    <li><strong>Regenerate an existing component in a new design system:</strong> Screenshot the current component. Prompt: generate this component in React using our new design system tokens.</li>
+    <li><strong>Reverse-engineer a reference UI:</strong> Screenshot a UI pattern from a competitor. Starting point for adaptation, not copying.</li>
+    <li><strong>Quick Figma-to-code without the integration:</strong> Export a Figma frame as PNG. Upload to Claude with the screenshot-to-component prompt.</li>
+  </ul>
+
+  <h2>D. Code → Canvas</h2>
+  <p>When a client's product has evolved faster than its design files, code-to-canvas closes the gap.</p>
+  <ul>
+    <li><strong>Figma Code Connect for reverse context:</strong> When Code Connect is configured, Dev Mode shows the real production code snippet for any component — giving exact component names, props, and import paths to work from when rebuilding design files.</li>
+    <li><strong>Figma Dev Mode inspection:</strong> Surfaces what CSS values, components, and tokens are actually in use versus what is in the design file.</li>
+    <li><strong>AI-assisted component inventory:</strong> Use Claude or Cursor to scan a client's component directory and generate a plain-language inventory.</li>
+  </ul>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never present Claude + Figma integration output as production-ready code without developer review.</li>
+      <li>Never connect Claude to a client's Figma file without confirming this is within the terms of the engagement.</li>
+      <li>Figma MCP Server, Code Connect, and Git Integration all require developer setup — request these at project start, not mid-project.</li>
+      <li>Figma Git Integration requires Git fluency from the designer — do not enable it without understanding branching and merging.</li>
+      <li>Canvas-to-code pipeline tools require developer review before any output enters a client codebase.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- VIBE CODING -->
+<div class="section" id="sec-vibecoding">
+  <div class="special-banner">Special Section — <span>Vibe Coding for Service Designers</span></div>
+
+  <h2>What It Means Practically</h2>
+  <p>Vibe coding is using AI to generate working interactive prototypes from natural language or design input — without writing code yourself. You describe what you want; the AI produces working HTML, React, or similar code that you can immediately share and test.</p>
+
+  <h2>When to Use It / When Not To</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Use</th><th>Do Not Use</th></tr></thead>
+    <tbody>
+      <tr><td>Early concept validation with clients</td><td>Production handoff — not production-ready code</td></tr>
+      <tr><td>User testing (interactions, flows, copy)</td><td>Complex application logic</td></tr>
+      <tr><td>Stakeholder sign-off on interactions</td><td>Unsupervised client builds — prototypes will break</td></tr>
+      <tr><td>Iteration between user test sessions</td><td>Accessibility-sensitive builds</td></tr>
+      <tr><td>Internal design team alignment</td><td>Security-sensitive or data-sensitive flows</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Step-by-Step: Concept to Shareable Prototype in Under One Hour</h2>
+  <ol>
+    <li><strong>Start in Figma (15 min):</strong> Design or sketch your key screen at any fidelity. Enough to communicate layout and intent.</li>
+    <li><strong>Export or describe (2 min):</strong> Export the frame as PNG, or write a plain-language description of what the screen does.</li>
+    <li><strong>Generate (20 min):</strong> Use Figma Make, Lovable, or Bolt.new. Paste the image or description. Describe the interaction: 'When the user clicks [X], show [Y].' Review the output.</li>
+    <li><strong>Iterate (15 min):</strong> Fix issues by describing them. 'The button is too small.' 'Add a loading state after submission.' You are directing, not coding.</li>
+    <li><strong>Share (2 min):</strong> All tools generate a shareable URL. Send directly to a client or test participant.</li>
+  </ol>
+
+  <h2>Choosing Your Tool</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Best For</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Claude (in conversation)</strong></td><td>Ask Claude to generate a working HTML or React component directly in the conversation. Claude renders a live interactive preview — no account, no separate tool. Best for single-screen or single-component demos. Start here.</td></tr>
+      <tr><td><strong>Figma Make</strong></td><td>Best for designers already in Figma. Generates interactive code directly from Figma frames. Stays closest to the existing design.</td></tr>
+      <tr><td><strong>Bolt.new</strong></td><td>Fast browser-based prototype generation. Strong for quickly demonstrating a concept with basic data interactions. Good for same-session iteration.</td></tr>
+      <tr><td><strong>Lovable</strong></td><td>Stronger for more complex interactions with multiple states and flows. Generates full React apps. Best for functional prototypes with more moving parts.</td></tr>
+      <tr><td><strong>Replit</strong></td><td>Browser-based coding and preview environment — no local installation required. Useful in client workshops or on machines where installing tools is not possible.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never present a vibe-coded prototype as production-ready — set client expectations explicitly before sharing.</li>
+      <li>Always test the prototype yourself before sharing with a client or test participant.</li>
+      <li>Never build security-sensitive or data-sensitive flows in a vibe-coded prototype.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DESIGNERS & CODE -->
+<div class="section" id="sec-designerscode">
+  <div class="special-banner">Special Section — <span>Designers Engaging With Code</span></div>
+
+  <h2>The Spectrum</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Level</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1 — Read</strong></td><td>Can read HTML/CSS and understand what it does. Communicates precisely with developers using technical terms.</td></tr>
+      <tr><td><strong>2 — Edit</strong></td><td>Makes targeted changes to CSS, copy, and simple layout properties in an existing codebase with AI assistance. Eliminates P3 bug backlog before it queues.</td></tr>
+      <tr><td><strong>3 — Build (UI layer)</strong></td><td>Builds static UI components from scratch using AI tools. Prototypes full screens in code.</td></tr>
+      <tr><td><strong>4 — Full build</strong></td><td>Builds complete front-end interfaces. Out of scope for most service designers — developer territory.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Target for service designers: Levels 1–2 as baseline. Level 3 as an advanced capability for designers who want it and have the aptitude.</p>
+
+  <h2>Agent Mode vs. Chat Mode</h2>
+  <ul>
+    <li><strong>Chat mode:</strong> You paste a snippet of code, describe the change, AI edits it. You apply the edit manually. Best for targeted, single-file changes. Most designer UI-layer work sits here.</li>
+    <li><strong>Agent mode:</strong> AI is given a task and autonomy to make changes across multiple files. Powerful for systematic changes — 'update all instances of this deprecated component.' Use with caution in a client codebase. Always review all changes before committing.</li>
+  </ul>
+
+  <h2>Working in a Client Codebase — Rules</h2>
+  <ol>
+    <li>Answer the three-question framework first — see Phase 7</li>
+    <li>Always work in a branch — never directly on main or production</li>
+    <li>Confirm with the development lead which files are in scope for UI edits</li>
+    <li>Make small, targeted changes with clear commit messages</li>
+    <li>Request a developer review before merging — even P3 CSS fixes</li>
+    <li>Never touch files outside the designated UI layer scope</li>
+  </ol>
+
+  <h2>Guardrails</h2>
+  <div class="callout red guardrail">
+    <div class="callout-title">Guardrails</div>
+    <ul>
+      <li>Never make code changes in a client codebase without developer knowledge and branch isolation.</li>
+      <li>Never use agent mode in a client codebase for changes you have not fully reviewed.</li>
+      <li>Never touch backend files, API routes, authentication logic, or database-adjacent code.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ASSET GENERATION -->
+<div class="section" id="sec-assetgen">
+  <div class="special-banner">Special Section — <span>Asset Generation Guide</span></div>
+
+  <h2>When AI Assets Are Appropriate</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Client / Project Type</th><th>AI Asset Suitability</th></tr></thead>
+    <tbody>
+      <tr><td>Early-stage startup, no brand system</td><td>High — establishes visual direction quickly</td></tr>
+      <tr><td>Established brand, mature guidelines</td><td>Low-Medium — consistency requires strong style reference inputs</td></tr>
+      <tr><td>Consumer product, strong brand equity</td><td>Low — brand risk too high for generic AI output</td></tr>
+      <tr><td>Concept deck or mood board</td><td>High — placeholder assets explicitly appropriate</td></tr>
+      <tr><td>Final client deliverable</td><td>Conditional — Adobe Firefly only, with IP disclosure</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>By Asset Type</h2>
+  <h3>UI Illustration</h3>
+  <p>Adobe Firefly for client deliverables. ChatGPT (DALL·E 3), Gemini, or Midjourney for exploration. Recraft for vector-native output. Known limitation: AI illustration defaults to a recognisable 'AI illustration style' — strong style prompting with a reference image counteracts this.</p>
+
+  <h3>Icons</h3>
+  <p>AI icon generation is currently unreliable for production-quality, consistent icon sets. Use established icon libraries (Lucide, Phosphor, Material Symbols) for production. AI is useful for one-off custom icons or concept exploration only.</p>
+
+  <h3>Photography</h3>
+  <p>Adobe Firefly for client-deliverable photography. Generative Fill (Adobe Firefly in Photoshop) for editing existing photography in context. Known limitation: AI-generated photographs of people have ethical and legal complexity. Avoid depicting specific real people or brands.</p>
+
+  <h3>Motion & Video</h3>
+  <p>Adobe Firefly Video for IP-safe motion assets. Runway for higher-quality or longer motion generation. Rive for production-ready UI animations. AI video generation is rapidly maturing — review policies for commercial use on each project.</p>
+</div>
+
+<!-- ADMIN LAYER -->
+<div class="section" id="sec-adminlayer">
+  <div class="special-banner">Special Section — <span>AI as the Admin Layer</span></div>
+
+  <p>The most consistently underused application of AI in design practice is the removal of non-design overhead. Every hour spent on ticket writing, documentation formatting, or meeting summarisation is an hour not spent designing.</p>
+
+  <h3>Ticket Generation from Briefs</h3>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>Convert this design brief into development-ready tickets.
+For each ticket:
+  - Title (action-verb: 'Build', 'Update', 'Fix')
+  - User story (As a [user], I want [action], so that [outcome])
+  - Acceptance criteria (bullet list, testable)
+  - Design reference (Figma link placeholder)
+  - Priority: P1 / P2 / P3
+
+BRIEF: [paste anonymised brief]
+TECH STACK: [list if known]</pre></div>
+
+  <h3>Handoff Documentation Without a Sprint</h3>
+  <div class="prompt-box"><div class="prompt-label">Prompt Template</div><pre>Generate a design handoff document for this phase:
+Phase: [phase name]
+Scope: [brief description of what was designed]
+
+Include:
+  1. Summary of design decisions and rationale
+  2. Component inventory with states
+  3. Accessibility requirements
+  4. Open questions and known issues
+  5. Next steps for the development team
+
+Input: [paste design notes, Figma structure, decision log]</pre></div>
+
+  <h3>Shared Prompt Library</h3>
+  <p>The single highest-leverage admin investment: building and maintaining a shared prompt library for the team. Structure: Capability / Phase / Prompt / Example output / Last refined / Owner.</p>
+</div>
+
+<!-- SKILL STACK -->
+<div class="section" id="sec-skillstack">
+  <h1>Designer AI Skill Stack 2025/2026</h1>
+  <p>Ten skills ranked from foundational to advanced. The first five are a professional baseline by mid-2025.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Skill</th><th>How to Start This Week</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Client-Safe AI Workflow Design</strong></td><td>Read the Confidentiality Protocol today. Apply the 5-minute anonymisation protocol on your next project.</td></tr>
+      <tr><td>2</td><td><strong>Prompt Engineering for Design</strong></td><td>Rewrite one current prompt using the role + task + format structure. Compare the output.</td></tr>
+      <tr><td>3</td><td><strong>AI Research Synthesis</strong></td><td>Use the transcript synthesis prompt on a past project's research notes. Compare AI output to your own.</td></tr>
+      <tr><td>4</td><td><strong>Interactive Prototyping — Vibe Coding</strong></td><td>Ask Claude to generate a working version of a current screen in conversation. Spend one hour on this.</td></tr>
+      <tr><td>5</td><td><strong>AI-Assisted UI Copy</strong></td><td>Use the UI copy prompt on all five microcopy types for a current component.</td></tr>
+      <tr><td>6</td><td><strong>Canvas ↔ Code Literacy</strong></td><td>Use the Claude + Figma integration on one component from a current project. Review the output with your developer.</td></tr>
+      <tr><td>7</td><td><strong>UI Generation with Design System Constraints</strong></td><td>Run the UI generation prompt with your current project's design system tokens.</td></tr>
+      <tr><td>8</td><td><strong>Multi-Modal Prompting</strong></td><td>Photograph a rough sketch. Upload to Claude with the sketch-to-variations prompt.</td></tr>
+      <tr><td>9</td><td><strong>AI Asset Generation with IP Literacy</strong></td><td>Read Adobe Firefly's commercial licensing terms. Generate a mood board for a fictional project.</td></tr>
+      <tr><td>10</td><td><strong>AI Workflow Design & Prompt Library Maintenance</strong></td><td>Create a shared document with three prompt templates from this playbook. Assign ownership to a colleague.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- 30-DAY PLAN -->
+<div class="section" id="sec-thirtyday">
+  <h1>30-Day Adoption Plan</h1>
+  <p>Built for adoption under real client pressure. Each action fits into live work.</p>
+
+  <div class="callout blue">
+    <div class="callout-title">Week 1 — Highest-Impact Integrations on Live Work</div>
+    <p>Day 1–2: Apply the Confidentiality Protocol to your current project.</p>
+    <p>Day 3–4: Use the research synthesis prompt on your most recent discovery materials.</p>
+    <p>Day 5: Use the UI copy prompt template on all microcopy in a current component.</p>
+  </div>
+
+  <div class="callout green">
+    <div class="callout-title">Week 2 — Full Framework on One Active Client Project</div>
+    <p>Days 1–2: Run the discovery synthesis, HMW generation, and problem statement prompts on an active project.</p>
+    <p>Days 3–4: Build one interactive prototype using Claude (in conversation), Bolt.new, or Figma Make. Show it to a client or test participant.</p>
+    <p>Day 5: Use the component specification prompt for your next handoff. Ask the developer to rate the spec quality.</p>
+  </div>
+
+  <div class="callout amber">
+    <div class="callout-title">Week 3 — Team Retrospective and Shared Prompt Library</div>
+    <p>Day 1: Hold a 60-minute team retrospective on AI usage.</p>
+    <p>Days 2–3: Refine the prompt templates that produced the best outputs. Document refined versions with example outputs.</p>
+    <p>Days 4–5: Build the team's shared prompt library. Target: 10 prompts minimum.</p>
+  </div>
+
+  <div class="callout navy">
+    <div class="callout-title">Week 4 — Formalise, Document, Assign Ownership</div>
+    <p>Days 1–2: Create the team's formal AI workflow policy — which tools are approved, which require data review, which are restricted.</p>
+    <p>Day 3: Assign phase ownership — one designer responsible for maintaining the AI workflow for each phase.</p>
+    <p>Days 4–5: Present the framework to the wider team. Use outputs from the previous three weeks as evidence.</p>
+  </div>
+</div>
+
+<!-- QUICK START -->
+<div class="section" id="sec-quickstart">
+  <h1>Quick Start</h1>
+  <p>One action. One day. Immediately visible result.</p>
+
+  <div style="background: #1B4FD8; border-radius: 10px; padding: 40px; margin: 24px 0; border-top: 4px solid var(--teal);">
+    <div style="font-family:'DM Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#FCD34D; margin-bottom:12px;">Take This Action Today</div>
+    <div style="font-size:24px; font-weight:600; color:white; margin-bottom:12px; font-family:'Playfair Display',serif;">Build your first interactive prototype.</div>
+    <p style="color:#cbd5e1; font-size:15px; margin-bottom:12px;">Open Claude in a new conversation. Describe a screen from your current project in plain language — what it does, what the user is trying to accomplish, what elements it needs. Ask Claude to generate it as a working HTML prototype. Review the result. Send the link to one colleague.</p>
+    <p style="color:#94a3b8; font-size:14px; margin-bottom:16px;">No Figma export. No separate tool. No setup. Ask Claude to generate a working component directly in the conversation — it is the fastest path from description to something interactive that exists today.</p>
+    <div style="font-family:'DM Mono',monospace; font-size:13px; font-weight:600; color:#FCD34D;">Time to visible result: 15–30 minutes.</div>
+  </div>
+</div>
+
+<!-- CORE AI PLATFORMS -->
+<div class="section" id="sec-platforms">
+  <h1>Core AI Platforms</h1>
+  <div class="callout amber">
+    <div class="callout-title">Last Reviewed: Q1 2025</div>
+    <p>This section has the shortest shelf life in the document. Capabilities across all five platforms are evolving rapidly — some monthly. Review this section quarterly and update before onboarding any new designer to the framework.</p>
+  </div>
+
+  <h2>Claude — Anthropic</h2>
+  <p>A reasoning-first AI assistant with strong capabilities in structured writing, code generation, and design-context analysis. The only major AI assistant with a native Figma integration, allowing it to read live design files directly through the Figma API.</p>
+  <ul>
+    <li>Research synthesis — structured output from long briefs, transcripts, and multi-source analysis</li>
+    <li>UI code generation — React, HTML/CSS, Tailwind with design system awareness via Figma integration</li>
+    <li>Figma file reading — reads layer structure, component relationships, and design system values directly</li>
+    <li>Vision analysis — upload a screenshot of a design for critique, accessibility flagging, or component identification</li>
+    <li>Code Connect — links Figma components to real production code snippets in Dev Mode</li>
+    <li>MCP Server — exposes live design file data to AI coding tools for design-aware code generation</li>
+    <li>Git Integration — design files as branches in the same repository as code</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-title">Service Context Note</div>
+    <p>Claude's enterprise tier offers data isolation — conversations are not used for model training. Claude Projects maintain persistent context across sessions, useful for long client engagements.</p>
+  </div>
+
+  <h2>ChatGPT / GPT-4o — OpenAI</h2>
+  <p>A highly versatile multimodal AI assistant combining text, image, voice, and file analysis in a single interface.</p>
+  <ul>
+    <li>Multimodal input — voice-to-brief, image analysis, file uploads, all in one conversation</li>
+    <li>Image generation (DALL·E 3) — directly in conversation without switching tools</li>
+    <li>Canvas feature — iterative document and code editing in a persistent side panel</li>
+    <li>Broad research and market analysis starting points</li>
+  </ul>
+
+  <h2>Gemini — Google</h2>
+  <p>Google's AI platform with the largest context window of the major AI assistants, deep integration with Google Workspace, and NotebookLM as a dedicated research synthesis tool.</p>
+  <ul>
+    <li>Long-context document analysis — processes very large documents in a single pass</li>
+    <li>Google Workspace integration — reads Google Docs, Sheets, Slides, and Drive files directly</li>
+    <li>NotebookLM — purpose-built for research synthesis from multiple uploaded sources with citations</li>
+    <li>Real-time web grounding — search-integrated responses for current market and competitor research</li>
+  </ul>
+
+  <h2>Figma AI — Figma</h2>
+  <p>Native AI capabilities embedded directly in the design environment. Operates within the context of your actual design files, components, and design system.</p>
+  <ul>
+    <li>Design system-aware component suggestions</li>
+    <li>Dev Mode AI annotations — generates handoff notes and code hints from design structure</li>
+    <li>Code Connect — links Figma components to real production code snippets</li>
+    <li>MCP Server — exposes live design file data to AI coding tools</li>
+    <li>Git Integration — design files as branches with visual diffs in pull requests</li>
+    <li>Figma Make — generates interactive prototypes from frames</li>
+  </ul>
+
+  <h2>Adobe Firefly — Adobe</h2>
+  <p>Adobe's AI platform trained on licensed Adobe Stock content, providing commercial use rights that other AI image generation platforms cannot match with the same clarity.</p>
+  <ul>
+    <li>Commercial IP-safe image and asset generation — the only major platform with clear commercial licensing</li>
+    <li>Generative Fill — editing existing photography in context in Photoshop</li>
+    <li>Vector generation — generates editable vector assets</li>
+    <li>Creative Cloud integration — generated assets land directly in Photoshop, Illustrator, and InDesign</li>
+  </ul>
+
+  <h2>Capability Map</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Capability</th><th>Platforms</th></tr></thead>
+    <tbody>
+      <tr><td>Research synthesis & document analysis</td><td>Claude, ChatGPT, Gemini, NotebookLM</td></tr>
+      <tr><td>Long document / large context analysis</td><td>Gemini, Claude</td></tr>
+      <tr><td>UI code generation</td><td>Claude, ChatGPT, Figma AI, Pencil.dev</td></tr>
+      <tr><td>Screen layout / UI generation from prompt</td><td>Figma AI, v0 (Vercel), Google Stitch, Uizard</td></tr>
+      <tr><td>Figma file reading & design-aware code</td><td>Claude (native Figma integration), Figma AI</td></tr>
+      <tr><td>Image generation</td><td>ChatGPT (DALL·E 3), Gemini, Adobe Firefly</td></tr>
+      <tr><td>Commercial IP-safe asset generation</td><td>Adobe Firefly</td></tr>
+      <tr><td>Production code in Dev Mode (not AI-generated)</td><td>Figma Code Connect</td></tr>
+      <tr><td>Live design context in AI coding tools</td><td>Figma MCP Server</td></tr>
+      <tr><td>Design files as Git branches with visual diffs</td><td>Figma Git Integration</td></tr>
+      <tr><td>Design system-aware suggestions</td><td>Figma AI, Claude (via Figma integration)</td></tr>
+      <tr><td>Google Workspace integration</td><td>Gemini</td></tr>
+      <tr><td>Copy & content writing</td><td>Claude, ChatGPT, Gemini, Figma AI</td></tr>
+      <tr><td>Persistent project context across sessions</td><td>Claude (Projects), ChatGPT (custom GPTs)</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- SPECIALIST TOOLS -->
+<div class="section" id="sec-specialist">
+  <h1>Specialist Tools</h1>
+  <p>These tools deliver specific capabilities that the core AI platforms do not cover. Each is a current example of a capability — when a tool is superseded, find the new best example and update this section.</p>
+
+  <h2>Research Synthesis & Repository</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Dovetail</strong></td><td>Dedicated research repository with AI tagging, theme extraction, and pattern surfacing. Best for teams running repeated research across client projects. Anonymise client research before uploading.</td></tr>
+      <tr><td><strong>Maze</strong></td><td>Automated usability testing with AI analysis. Generates test reports including task completion rates, heatmaps, and open response themes.</td></tr>
+      <tr><td><strong>Notably</strong></td><td>AI-powered research analysis focused on qualitative data. Sentiment analysis, theme clustering, and highlight reels from interviews.</td></tr>
+      <tr><td><strong>Perplexity</strong></td><td>Search-grounded AI for secondary research. Returns sourced answers with citations. Use for public market and competitor research only.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Interactive Prototyping</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lovable</strong></td><td>Generates full React applications from text prompts or design descriptions. Strong for complex interactions with multiple states and flows. Produces shareable URLs.</td></tr>
+      <tr><td><strong>Replit</strong></td><td>Browser-based coding and preview environment — no local installation required. Run, edit, and share prototypes from the browser. Useful in client workshops or on restricted machines. Free tier available.</td></tr>
+      <tr><td><strong>v0 by Vercel</strong></td><td>Generates React and Tailwind components from text prompts. Component-level output — faster and more precise than full-screen generation. Produces copyable code. Free tier available.</td></tr>
+      <tr><td><strong>Bolt.new</strong></td><td>Fast, browser-based full-stack prototype generation from a prompt. Strong for quickly demonstrating a concept with basic data interactions.</td></tr>
+      <tr><td><strong>Claude (in conversation)</strong></td><td>Ask Claude to generate a working HTML or React component in any conversation. Claude renders a live interactive preview — no account, no separate tool. Fastest path from description to something interactive.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Canvas → Code Pipeline</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Anima</strong></td><td>Generates React, Vue, or HTML from Figma frames. Best for component-level output. Reads Figma's layer structure — cleaner than screenshot-based approaches.</td></tr>
+      <tr><td><strong>Locofy</strong></td><td>Production-oriented component generation with framework selection (React, Next.js, Vue, React Native). More developer-focused output.</td></tr>
+      <tr><td><strong>Builder.io</strong></td><td>Visual CMS with Figma-to-code capability. Best for marketing or content-heavy pages where the client needs to edit content post-build without developer involvement.</td></tr>
+      <tr><td><strong>Pencil.dev</strong></td><td>Design canvas inside VS Code and Cursor. Design files are Git-versioned .pen files stored in the repository. Uses MCP and Claude Code to convert vector designs to pixel-perfect React/HTML/CSS. Figma import via copy/paste. Currently free.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>AI in Client Codebases</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Cursor</strong></td><td>VS Code fork with deeply integrated AI. Agent mode handles multi-file, scoped tasks. Sends code to AI providers — verify data retention policy against client confidentiality requirements.</td></tr>
+      <tr><td><strong>Windsurf (Codeium)</strong></td><td>AI coding tool with strong agent capabilities for contained, scoped tasks. Enterprise data policy available — verify before client codebase use.</td></tr>
+      <tr><td><strong>GitHub Copilot</strong></td><td>Strong choice when the client's development team already uses it — meets existing IT policy approvals. GitHub Enterprise data terms apply to Enterprise accounts.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>UI-Specific Image Generation</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Google Stitch</strong></td><td>AI-native UI screen generator, formerly Galileo AI, now a free Google Labs tool running on Gemini models. Generates high-fidelity UI mockups from text prompts with Figma export. Best for rapid visual direction exploration.</td></tr>
+      <tr><td><strong>Recraft</strong></td><td>Vector-native AI image generation. Produces SVG-compatible output suited for UI illustration and icon-adjacent work. Commercial licensing — verify current terms.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Design System Documentation</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Zeroheight</strong></td><td>Design system documentation platform. AI capabilities assist in generating component documentation from Figma specs. Living docs update when designs change.</td></tr>
+      <tr><td><strong>Supernova</strong></td><td>Design token pipeline with AI-assisted documentation. Syncs tokens from Figma to code. Best for design systems with active token management.</td></tr>
+      <tr><td><strong>Tokens Studio</strong></td><td>Design token management within Figma. Exports tokens to JSON for developer handoff. Essential infrastructure for AI-assisted token-to-code workflows.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Accessibility</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Stark (Figma plugin)</strong></td><td>WCAG contrast checking, colour blindness simulation, and focus order annotation within Figma. Essential for client deliverables.</td></tr>
+      <tr><td><strong>axe DevTools</strong></td><td>Browser extension for accessibility auditing of live pages. Use after prototype or staging deployment to check AI-generated code.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Post-Launch Analytics</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Hotjar AI</strong></td><td>AI-assisted heatmap interpretation and session replay analysis. Surfaces patterns without manual review of every recording.</td></tr>
+      <tr><td><strong>Microsoft Clarity AI</strong></td><td>Free session recording and heatmap tool with AI-generated insights. Good for budget-constrained client projects.</td></tr>
+      <tr><td><strong>Maze AI</strong></td><td>Automated usability test analysis with AI-generated insight summaries. Used post-launch for lightweight unmoderated testing.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Presentation Creation</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Capability & Service Context</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Gamma</strong></td><td>AI-native presentation builder. Generates full slide decks from a text brief or document. Best for internal presentations and early concept decks — not for polished final client deliverables. Review all content before sharing.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+</div><!-- /content -->
+</main>
+</div><!-- /layout -->
+
+<button class="back-top" id="backTop" onclick="scrollToTop()" title="Back to top">↑</button>
+
+<script>
+// ── SECTION NAVIGATION ────────────────────────────────────────────────────
+function showSection(id) {
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  // Show target
+  const target = document.getElementById('sec-' + id);
+  if (target) {
+    target.classList.add('active');
+    document.getElementById('mainContent').scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+  // Update sidebar active state
+  document.querySelectorAll('.sidebar-item').forEach(item => {
+    item.classList.remove('active');
+    if (item.getAttribute('onclick') && item.getAttribute('onclick').includes("'" + id + "'")) {
+      item.classList.add('active');
+    }
+  });
+  // Close mobile sidebar
+  closeSidebar();
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────
+let searchTimeout;
+function handleSearch(query) {
+  clearTimeout(searchTimeout);
+  if (!query.trim()) { clearSearch(); return; }
+  searchTimeout = setTimeout(() => performSearch(query.trim()), 200);
+}
+
+function performSearch(query) {
+  const q = query.toLowerCase();
+  const sections = document.querySelectorAll('.section:not(#searchResults)');
+  const results = [];
+
+  sections.forEach(section => {
+    const id = section.id.replace('sec-', '');
+    const text = section.innerText;
+    const lowerText = text.toLowerCase();
+
+    if (lowerText.includes(q)) {
+      // Find surrounding context
+      const idx = lowerText.indexOf(q);
+      const start = Math.max(0, idx - 100);
+      const end = Math.min(text.length, idx + 150);
+      const snippet = '…' + text.slice(start, end).replace(/\n+/g, ' ') + '…';
+      const highlighted = snippet.replace(new RegExp(query, 'gi'), m => `<mark>${m}</mark>`);
+
+      // Get section title
+      const h1 = section.querySelector('h1, .phase-banner-title, .special-banner');
+      const title = h1 ? h1.innerText : id;
+
+      results.push({ id, title, snippet: highlighted });
+    }
+  });
+
+  // Show results
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const resultsEl = document.getElementById('searchResults');
+  const outputEl = document.getElementById('searchOutput');
+  resultsEl.style.display = 'block';
+  resultsEl.classList.add('active');
+
+  if (results.length === 0) {
+    outputEl.innerHTML = '<div class="no-results"><h3>No results found</h3><p>Try a different search term</p></div>';
+  } else {
+    outputEl.innerHTML = results.map(r => `
+      <div style="margin-bottom:20px; padding:16px; background:#f8fafc; border-radius:8px; border-left:3px solid var(--teal); cursor:pointer;" onclick="showSection('${r.id}'); clearSearch();">
+        <div style="font-weight:600; color:var(--navy); margin-bottom:6px; font-size:15px;">${r.title}</div>
+        <div style="font-size:13px; color:#475569; line-height:1.6;">${r.snippet}</div>
+        <div style="font-size:11px; color:var(--teal); margin-top:8px; font-weight:500; text-transform:uppercase; letter-spacing:0.05em;">View section →</div>
+      </div>
+    `).join('');
+  }
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchResults').style.display = 'none';
+  document.getElementById('searchResults').classList.remove('active');
+  showSection('home');
+}
+
+// ── MOBILE SIDEBAR ────────────────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ── BACK TO TOP ───────────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('backTop');
+  btn.classList.toggle('visible', window.scrollY > 300);
+});
+function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// ── KEYBOARD SHORTCUT FOR SEARCH ─────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+});
+</script>
+</body>
+</html>
